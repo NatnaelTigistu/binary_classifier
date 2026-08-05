@@ -20,7 +20,7 @@ class Train:
         self.plotting.plot_loss(self.model.losses)  # Assuming you have a way to track losses in your model
 
 def main():
-    trainer = Train(learning_rate=0.05, n_iterations=1000)
+    trainer = Train(learning_rate=0.01, n_iterations=1000)
     X, y = trainer.train_model()
     trainer.plot_results(X, y)
 

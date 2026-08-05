@@ -8,17 +8,10 @@ class Data:
         self.y = self.data.target
 
     def reshape_data(self):
-        # Reshape the data to use a single feature vector per sample which is mean radius.
-        self.X = np.reshape(self.X[:, 0], (-1, 1))  # Reshape to (n_samples, 1) using the first feature (mean radius)
+        # Reshape the data to use a multiple feature for visualization purposes
+        self.X = self.X[:, :2]  # Use the first two features for visualization
 
-    def standardize_data(self):
-        # Standardize the data to have mean 0 and variance 1
-        _std = np.std(self.X, axis=0)
-        if _std == 0: 
-            raise ValueError("Standard deviation is zero for one or more features, cannot standardize.")
-        self.X = (self.X - np.mean(self.X, axis=0)) / _std
 
     def load_data(self):
         self.reshape_data()
-        self.standardize_data()
         return self.X, self.y
