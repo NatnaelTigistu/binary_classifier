@@ -11,14 +11,6 @@ class Plotting:
         self.fig, self.ax = plt.subplots()
         self.data = Data()
 
-    def plot_data(self):
-        X, y = self.data.load_data()
-        self.ax.scatter(X, y, c=y, cmap='viridis', edgecolor='k', s=50) #this line
-        self.ax.set_title('Breast Cancer Data Visualization')
-        self.ax.set_xlabel('Mean Radius (Standardized)')
-        self.ax.set_ylabel('Target (0 = Malignant, 1 = Benign)')    
-        plt.savefig('samples/data_visualization.png')  # Save the plot as a PNG file
-
     def plot_loss(self, losses):
         plt.figure()
         plt.plot(losses)
@@ -27,48 +19,54 @@ class Plotting:
         plt.ylabel('Loss')
         plt.savefig('samples/loss_plot.png')  # Save the plot as a PNG file
 
-    def plot_model_change_over_time(self, weights_history, bias_history, X, y, every_n=10):
-        if len(weights_history) == 0:
-            raise ValueError('weights_history is empty; train the model before plotting.')
-
-        checkpoints = list(range(0, len(weights_history), every_n))
-        if checkpoints[-1] != len(weights_history) - 1:
-            checkpoints.append(len(weights_history) - 1)
-
-        fig, ax = plt.subplots(figsize=(10, 6))
-        x_values = np.linspace(X.min(), X.max(), 200).reshape(-1, 1)
-        norm = Normalize(vmin=checkpoints[0], vmax=checkpoints[-1])
-        colormap = cm.viridis
-
-        ax.scatter(X, y, c=y, cmap='viridis', edgecolor='k', s=30, alpha=0.6, label='Data')
-
-        for iteration in checkpoints:
-            weights = weights_history[iteration]
-            bias = bias_history[iteration]
-            linear_model = np.dot(x_values, weights) + bias
-            probabilities = 1 / (1 + np.exp(-linear_model))
-            color = colormap(norm(iteration))
-
-            ax.plot(
-                x_values,
-                probabilities,
-                color=color,
-                linewidth=2,
-                alpha=0.35,
-            )
-
-        sm = cm.ScalarMappable(norm=norm, cmap=colormap)
-        sm.set_array([])
-        fig.colorbar(sm, ax=ax, label='Iteration')
-
-        ax.set_title(f'Model Evolution on One Graph Every {every_n} Iterations')
-        ax.set_xlabel('Mean Radius (Standardized)')
-        ax.set_ylabel('Target / Probability')
-        ax.set_ylim(-0.05, 1.05)
-        ax.legend(loc='lower right')
-        fig.tight_layout()
-        fig.savefig('samples/model_evolution.png')
+    def plot_predictions(self, y_pred, y_test):
+        # Flatten arrays to ensure they are 1D
+        y_test = np.ravel(y_test)
+        y_pred = np.ravel(y_pred)
+        
+        # Get the original indices of the samples
+        indices = np.arange(len(y_test))
+        
+        # Separate indices based on the TRUE label
+        idx_0 = np.where(y_test == 0)[0]
+        idx_1 = np.where(y_test == 1)[0]
+        
+        # Create two subplots stacked vertically
+        fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 8), sharex=True)
+        
+        # --- TOP GRAPH: True Label = 0 ---
+        # True labels as large open blue circles
+        ax1.scatter(idx_0, y_test[idx_0], facecolors='none', edgecolors='blue', 
+                    label='True Class 0', marker='o', s=100, linewidth=1.5)
+        
+        # Predictions as cyan 'X' markers
+        ax1.scatter(idx_0, y_pred[idx_0], color='cyan', 
+                    label='Predicted', marker='x', s=60, linewidth=2)
+        
+        ax1.set_title('Predictions for Samples with True Label = 0')
+        ax1.set_ylabel('Class')
+        ax1.set_yticks([0, 1])
+        ax1.legend(loc='center right')
+        
+        # --- BOTTOM GRAPH: True Label = 1 ---
+        # True labels as large open red circles
+        ax2.scatter(idx_1, y_test[idx_1], facecolors='none', edgecolors='red', 
+                    label='True Class 1', marker='o', s=100, linewidth=1.5)
+        
+        # Predictions as magenta 'X' markers
+        ax2.scatter(idx_1, y_pred[idx_1], color='magenta', 
+                    label='Predicted', marker='x', s=60, linewidth=2)
+        
+        ax2.set_title('Predictions for Samples with True Label = 1')
+        ax2.set_xlabel('Sample Index')
+        ax2.set_ylabel('Class')
+        ax2.set_yticks([0, 1])
+        ax2.legend(loc='center right')
+        
+        # Adjust layout so titles and labels don't overlap
+        plt.tight_layout()
+        plt.savefig('samples/predictions_plot.png')
 
 if __name__ == "__main__":
     plotting = Plotting()
-    plotting.plot_data()
+    plotting.plot_loss([0.5, 0.4, 0.3, 0.2, 0.1])

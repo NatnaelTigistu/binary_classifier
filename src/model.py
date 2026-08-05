@@ -9,8 +9,6 @@ class binary_logistic_regression:
         self.weights = None
         self.bias = None
         self.losses = []  # To store loss values for plotting
-        self.weights_history = []  # To store weights for plotting
-        self.bias_history = []  # To store bias for plotting
 
     def fit(self, X, y):
         n_samples, n_features = X.shape
@@ -18,8 +16,6 @@ class binary_logistic_regression:
         self.bias = 0
 
         for _ in range(self.n_iterations):
-            self.weights_history.append(self.weights.copy())
-            self.bias_history.append(self.bias)
             linear_model = np.dot(X, self.weights) + self.bias
             y_predicted = Sigmoid.sigmoid(linear_model)
             loss = -np.mean(y * np.log(y_predicted) + (1 - y) * np.log(1 - y_predicted))
